@@ -4,7 +4,12 @@ from uuid import UUID
 
 import pytest
 from airthings_ble import AirthingsBluetoothDeviceData
-from airthings_ble.command_decode import AtomNotificationReceiver, NotificationReceiver
+from airthings_ble.atom.request_path import AtomRequestPath
+from airthings_ble.command_decode import (
+    AtomCommandDecode,
+    AtomNotificationReceiver,
+    NotificationReceiver,
+)
 from airthings_ble.const import COMMAND_UUID_WAVE_MINI, COMMAND_UUID_WAVE_PLUS
 
 from fakes import (
@@ -17,6 +22,23 @@ from fakes import (
 )
 
 _LOGGER = logging.getLogger(__name__)
+
+
+@pytest.mark.asyncio
+async def test_mini_direct_notification_ignores_stale_reply() -> None:
+    """Only the reply for the current nonce may complete a direct resource read."""
+    decoder = AtomCommandDecode(AtomRequestPath.PRESSURE)
+    receiver = decoder.make_data_receiver()
+    nonce = decoder.request.random_bytes
+    stale = bytes([nonce[0] ^ 0xFF, nonce[1]])
+    # CBOR payload from a 3120 pressure reply, in units of 1/64 Pa.
+    payload = bytes.fromhex("81a2006b333332332f302f35373030021a006200c6")
+    receiver(None, bytearray(b"\x03\x45" + stale + payload))
+    assert not receiver.complete
+    response = bytearray(b"\x03\x45" + nonce + payload)
+    receiver(None, response)
+    assert receiver.message == response
+
 
 _WAVE_ENHANCE_LATEST_VALUES = {
     "NOI": 39,

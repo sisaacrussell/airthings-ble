@@ -1,0 +1,23 @@
+{
+  "title": "Airthings Space CO₂ Mini",
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "confirm": {
+        "title": "Add {name}?",
+        "description": "Set up this Space CO₂ Mini over Bluetooth."
+      },
+      "user": {
+        "title": "Select a Space CO₂ Mini",
+        "data": {
+          "address": "Device"
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "This Mini is already configured.",
+      "no_devices_found": "No new Space CO₂ Mini found. Press the front logo near a Bluetooth adapter or active proxy, then try again.",
+      "unsupported_device": "This device is not a Space CO₂ Mini."
+    }
+  }
+}

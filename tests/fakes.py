@@ -77,6 +77,7 @@ class FakeClient:
         failing: set[UUID] | None = None,
         atom_latest_values: Any = None,
         atom_connectivity_mode: Any = None,
+        atom_resources: dict[str, Any] | None = None,
         chunk_size: int | None = None,
         extra_notification: bytes | None = None,
         write_error: Exception | None = None,
@@ -102,6 +103,7 @@ class FakeClient:
             ATOM_LATEST_VALUES if atom_latest_values is None else atom_latest_values
         )
         self._chunk_size = chunk_size
+        self._atom_resources = atom_resources
         self._extra_notification = extra_notification
         self._write_error = write_error
         self._stop_notify_error = stop_notify_error
@@ -215,6 +217,13 @@ class FakeClient:
             return
         random_bytes = bytes(data[2:4])
         path = cbor2.loads(bytes(data[7:]))
+        if self._atom_resources is not None:
+            assert path in self._atom_resources, f"unexpected Atom resource {path}"
+            response = ATOM_RESPONSE_HEADER + random_bytes + cbor2.dumps(
+                [{0: path, 2: self._atom_resources[path]}]
+            )
+            self._send(characteristic, [response])
+            return
         if path == AtomRequestPath.LATEST_VALUES:
             payload: int | bytes = cbor2.dumps(self._atom_latest_values)
         else:

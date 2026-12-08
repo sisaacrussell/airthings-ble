@@ -3,8 +3,14 @@ from typing import Any, cast
 
 import cbor2
 from airthings_ble.atom.request import AtomRequestPath
+from airthings_ble.atom.request_path import SPACE_CO2_MINI_RESOURCES
 from airthings_ble.connectivity_mode import AirthingsConnectivityMode
-from airthings_ble.const import ATOM_RESPONSE_HEADER, CONNECTIVITY_MODE
+from airthings_ble.const import (
+    ATOM_RESPONSE_HEADER,
+    CONNECTIVITY_MODE,
+    PERCENTAGE_MAX,
+    PRESSURE_MAX,
+)
 
 
 class AtomResponse:
@@ -83,6 +89,25 @@ class AtomResponse:
             raise ValueError("Response path missing")
 
         if (data := decoded_data[0].get(2)) is not None:
+
+            if self.path in SPACE_CO2_MINI_RESOURCES:
+                if (
+                    isinstance(data, bool)
+                    or not isinstance(data, int)
+                    or not 0 <= data <= 0xFFFFFFFF
+                ):
+                    raise ValueError("Invalid sensor resource value")
+                if (
+                    self.path == AtomRequestPath.HUMIDITY
+                    and data > PERCENTAGE_MAX * 100
+                ):
+                    raise ValueError("Humidity outside valid range")
+                if (
+                    self.path == AtomRequestPath.PRESSURE
+                    and not 0 < data <= PRESSURE_MAX * 6400
+                ):
+                    raise ValueError("Pressure outside valid range")
+                return {SPACE_CO2_MINI_RESOURCES[self.path]: data}
 
             if (
                 self.path == AtomRequestPath.CONNECTIVITY_MODE

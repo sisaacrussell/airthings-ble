@@ -24,7 +24,7 @@ from airthings_ble.airthings_firmware import (
     sub_version_from_revision,
     supports_sub_chip_version,
 )
-from airthings_ble.atom.request_path import AtomRequestPath
+from airthings_ble.atom.request_path import SPACE_CO2_MINI_RESOURCES, AtomRequestPath
 from airthings_ble.command_decode import (
     COMMAND_DECODERS,
     AtomCommandDecode,
@@ -504,6 +504,17 @@ class AirthingsBluetoothDeviceData:
                 self.device_info.address,
                 device.firmware.required_version or "N/A",
             )
+
+        if device.model == AirthingsDeviceType.SPACE_CO2_MINI:
+            # Home Assistant creates entities from the keys present on the first poll.
+            sensors.update({TEMPERATURE: None, HUMIDITY: None, PRESSURE: None})
+            for path in SPACE_CO2_MINI_RESOURCES:
+                reading = await self._create_decoder_and_fetch(
+                    client, atom_write, atom_notify, path
+                )
+                if reading is not None:
+                    self._parse_sensor_data(device, sensors, reading)
+            return
 
         connectivity_data = await self._create_decoder_and_fetch(
             client=client,
