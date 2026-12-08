@@ -8,6 +8,7 @@ the [Home Assistant integration](https://www.home-assistant.io/integrations/airt
 This library supports the following Airthings devices:
 
 - [Corentium Home 2](https://www.airthings.com/products/corentium-home-2)
+- [Space CO₂ Mini](https://www.airthings.com/business/space-co2-mini) (model 3120): temperature, relative humidity, and pressure over Bluetooth. Press the front logo to wake the device for discovery.
 - [Wave Enhance](https://www.airthings.com/wave-enhance)
 - Wave Gen 1
 - [Wave Mini](https://www.airthings.com/wave-mini)

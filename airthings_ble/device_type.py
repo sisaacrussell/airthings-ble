@@ -13,6 +13,7 @@ class AirthingsDeviceType(Enum):
     WAVE_MINI = "2920"
     WAVE_PLUS = "2930"
     WAVE_RADON = "2950"
+    SPACE_CO2_MINI = "3120"
     WAVE_ENHANCE_EU = "3210"
     WAVE_ENHANCE_US = "3220"
     CORENTIUM_HOME_2 = "3250"
@@ -29,6 +30,7 @@ class AirthingsDeviceType(Enum):
     def atom_devices(cls) -> list["AirthingsDeviceType"]:
         """Get list of Airthings Atom devices."""
         return [
+            AirthingsDeviceType.SPACE_CO2_MINI,
             AirthingsDeviceType.WAVE_ENHANCE_EU,
             AirthingsDeviceType.WAVE_ENHANCE_US,
             AirthingsDeviceType.CORENTIUM_HOME_2,
@@ -59,6 +61,8 @@ class AirthingsDeviceType(Enum):
             return "Wave Plus"
         if self == AirthingsDeviceType.WAVE_RADON:
             return "Wave Radon"
+        if self == AirthingsDeviceType.SPACE_CO2_MINI:
+            return "Space CO₂ Mini"
         if self in (
             AirthingsDeviceType.WAVE_ENHANCE_EU,
             AirthingsDeviceType.WAVE_ENHANCE_US,

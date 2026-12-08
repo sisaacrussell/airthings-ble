@@ -12,7 +12,7 @@ _WAVE_PLUS_UUID = "b42e1c08-ade7-11e4-89d3-123b93f75cba"
 _WAVE_MINI_UUID = "b42e3882-ade7-11e4-89d3-123b93f75cba"
 _WAVE_RADON_UUID = "b42e4a8e-ade7-11e4-89d3-123b93f75cba"
 _SHARED_UUID = "b42e90a2-ade7-11e4-89d3-123b93f75cba"
-_EXACT_MODEL_CODES = {"2900", "2920", "2930", "2950"}
+_EXACT_MODEL_CODES = {"2900", "2920", "2930", "2950", "3120"}
 _RANGE_PREFIXES = {
     "321": AirthingsDeviceType.WAVE_ENHANCE_EU,
     "322": AirthingsDeviceType.WAVE_ENHANCE_US,
@@ -32,6 +32,7 @@ def _manufacturer_data(serial_number: int) -> bytes:
         (2920040229, AirthingsDeviceType.WAVE_MINI),
         (2930022176, AirthingsDeviceType.WAVE_PLUS),
         (2950020534, AirthingsDeviceType.WAVE_RADON),
+        (3120000123, AirthingsDeviceType.SPACE_CO2_MINI),
         (3210000255, AirthingsDeviceType.WAVE_ENHANCE_EU),
         (3220000235, AirthingsDeviceType.WAVE_ENHANCE_US),
         (3250001289, AirthingsDeviceType.CORENTIUM_HOME_2),

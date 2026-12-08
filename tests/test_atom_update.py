@@ -20,6 +20,64 @@ from fakes import (
 
 _LOGGER = logging.getLogger(__name__)
 
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("humidity", "expected"), [(5374, 53.74), (0, 0.0), (True, None), (10001, None)]
+)
+async def test_space_co2_mini_resources(
+    monkeypatch: pytest.MonkeyPatch, humidity: Any, expected: float | None
+) -> None:
+    """Read individual resources from an unmodified Space CO2 Mini."""
+    client = FakeClient(
+        device_info_gatt("3120", "T-SUB-1.7.0-master+0"),
+        [atom_service()],
+        atom_resources={
+            "3303/0/5700": 29465,
+            "3304/0/5700": humidity,
+            "3323/0/5700": 0x6200C6,
+        },
+    )
+    use_clients(monkeypatch, client)
+    data = AirthingsBluetoothDeviceData(logger=_LOGGER)
+    device = await data.update_device(ble_device())
+
+    assert device.friendly_name() == "Airthings Space CO₂ Mini"
+    assert device.sensors == {
+        "temperature": 21.5,
+        "pressure": 1003.5509375,
+        "humidity": expected,
+    }
+    assert len(client.writes) == 3
+    assert client.disconnected and not client.notifying
+
+
+@pytest.mark.asyncio
+async def test_space_co2_mini_recovers_missing_resource(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A missing initial reading leaves its entity available for later updates."""
+    resources = {"3303/0/5700": 29465, "3304/0/5700": 5374, "3323/0/5700": 0x6200C6}
+    clients = [
+        FakeClient(
+            device_info_gatt("3120", "T-SUB-1.7.0-master+0"),
+            [atom_service()],
+            atom_resources={**resources, "3304/0/5700": humidity},
+        )
+        for humidity in (None, 5374)
+    ]
+    use_clients(monkeypatch, *clients)
+    data = AirthingsBluetoothDeviceData(logger=_LOGGER)
+    initial = await data.update_device(ble_device())
+    later = await data.update_device(ble_device())
+    assert initial.sensors == {**later.sensors, "humidity": None}
+    assert later.sensors == {
+        "temperature": 21.5,
+        "humidity": 53.74,
+        "pressure": 1003.5509375,
+    }
+
+
 _CORENTIUM_HOME_2_LATEST_VALUES = {
     "R24": 3,
     "R7D": 7,

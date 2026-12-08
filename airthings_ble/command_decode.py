@@ -7,7 +7,7 @@ from typing import Any
 
 from airthings_ble.airthings_firmware import AirthingsChip
 from airthings_ble.atom.request import AtomRequest
-from airthings_ble.atom.request_path import AtomRequestPath
+from airthings_ble.atom.request_path import SPACE_CO2_MINI_RESOURCES, AtomRequestPath
 from airthings_ble.atom.response import AtomResponse
 from airthings_ble.const import (
     BATTERY,
@@ -209,6 +209,8 @@ class AtomCommandDecode(CommandDecode):
 
     def make_data_receiver(self) -> "NotificationReceiver":
         """Creates a notification receiver for the command."""
+        if self.request.url in SPACE_CO2_MINI_RESOURCES:
+            return AtomNotificationReceiver(direct_nonce=self.request.random_bytes)
         return AtomNotificationReceiver()
 
 
@@ -290,8 +292,9 @@ class AtomNotificationReceiver(NotificationReceiver):
 
     _FRAGMENT_HEADER_SIZE = 3
 
-    def __init__(self) -> None:
+    def __init__(self, direct_nonce: bytes | None = None) -> None:
         super().__init__(message_size=0)
+        self._direct_nonce = direct_nonce
         self._fragments: dict[int, dict[int, bytes]] = {}
         self._fragment_count = 0
         self._object_id: int | None = None
@@ -303,6 +306,12 @@ class AtomNotificationReceiver(NotificationReceiver):
         if self.message is not None or len(data) < self._FRAGMENT_HEADER_SIZE:
             return
         control = data[0]
+        # Model 3120 can send a complete Atom response without a fragment header.
+        if control == 0x03 and data[2:4] == self._direct_nonce:
+            self.message = data
+            if not self._future.done():
+                self._future.set_result(None)
+            return
         if control & 0x0F:
             return
         object_id = control & 0xE0
